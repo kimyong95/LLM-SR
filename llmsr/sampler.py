@@ -26,7 +26,6 @@ from llmsr import buffer
 from llmsr import config as config_lib
 import requests
 import json
-import http.client
 import os
 
 
@@ -219,7 +218,6 @@ class LocalLLM(LLM):
         for _ in range(self._samples_per_prompt):
             while True:
                 try:
-                    conn = http.client.HTTPSConnection("api.openai.com")
                     payload = json.dumps({
                         "max_tokens": 512,
                         "model": config.api_model,
@@ -231,13 +229,12 @@ class LocalLLM(LLM):
                         ]
                     })
                     headers = {
-                        'Authorization': f"Bearer {os.environ['API_KEY']}",
+                        'Authorization': f"Bearer {os.environ.get('API_KEY', 'EMPTY')}",
                         'User-Agent': 'Apifox/1.0.0 (https://apifox.com)',
                         'Content-Type': 'application/json'
                     }
-                    conn.request("POST", "/v1/chat/completions", payload, headers)
-                    res = conn.getresponse()
-                    data = json.loads(res.read().decode("utf-8"))
+                    res = requests.post(f"{config.api_base.rstrip('/')}/chat/completions", data=payload, headers=headers)
+                    data = res.json()
                     response = data['choices'][0]['message']['content']
                     
                     if self._trim:
