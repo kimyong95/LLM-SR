@@ -219,7 +219,7 @@ class LocalLLM(LLM):
             while True:
                 try:
                     payload = json.dumps({
-                        "max_tokens": 512,
+                        "max_tokens": 8192,
                         "model": config.api_model,
                         "messages": [
                             {
